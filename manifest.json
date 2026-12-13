@@ -1,0 +1,18 @@
+{
+  "name": "บันทึกบินโดรนเกษตร",
+  "short_name": "โดรนเกษตร",
+  "description": "ระบบบันทึกการบินโดรนเกษตร นับรอบวันฉีดพ่น และออกใบแจ้งหนี้",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#014f80",
+  "theme_color": "#026aa7",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,2150 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>บันทึกบินโดรนเกษตร & นับรอบฉีดพ่น (Offline)</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#026aa7">
+  <link rel="apple-touch-icon" href="icon.png">
+  <style>
+    :root {
+      /* โทนสีมงคลธาตุน้ำ-ธาตุดิน (ฟ้าคราม-น้ำเงินเข้ม ตัดเหลืองทอง/ครีม) */
+      --bg-page: #f0f6fc;
+      --bg-card: #ffffff;
+      --bg-subtle: #e6eff8;
+      --bg-input: #f8fbff;
+      --text-main: #0f2942;
+      --text-muted: #526d88;
+      --border-color: #cde0f2;
+
+      --primary: #026aa7;
+      --primary-dark: #014f80;
+      --primary-light: #e0f2fe;
+      --accent-gold: #d9820b;
+      --accent-gold-bg: #fef7e6;
+      --accent-gold-border: #f7d994;
+
+      --success: #0d9488;
+      --success-bg: #e6f7f5;
+      --danger: #e11d48;
+      --danger-bg: #ffe4e6;
+      --warning: #ea580c;
+      --warning-bg: #ffedd5;
+
+      --shadow-sm: 0 2px 8px rgba(2, 106, 167, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 41, 66, 0.1);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    body.dark-mode {
+      --bg-page: #091522;
+      --bg-card: #112236;
+      --bg-subtle: #182f4a;
+      --bg-input: #0d1b2c;
+      --text-main: #f0f7ff;
+      --text-muted: #8faac7;
+      --border-color: #213d5e;
+
+      --primary: #38bdf8;
+      --primary-dark: #0284c7;
+      --primary-light: #13324f;
+      --accent-gold: #fbbf24;
+      --accent-gold-bg: #2c2412;
+      --accent-gold-border: #664d14;
+
+      --success: #2dd4bf;
+      --success-bg: #103331;
+      --danger: #fb7185;
+      --danger-bg: #3b131e;
+      --warning: #fb923c;
+      --warning-bg: #3a1f10;
+
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Noto Sans Thai', 'Sarabun', 'Sukhumvit Set', 'Leelawadee UI', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 56px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* Sticky Top Navigation */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: linear-gradient(135deg, #014f80 0%, #026aa7 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(1, 79, 128, 0.25);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.2;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-offline {
+      font-size: 10px;
+      background: rgba(251, 191, 36, 0.22);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      padding: 1px 7px;
+      border-radius: 99px;
+      font-weight: 600;
+    }
+
+    .brand-text p {
+      font-size: 11px;
+      opacity: 0.88;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-top {
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .btn-top:active {
+      transform: scale(0.97);
+    }
+
+    .btn-invoice-top {
+      background: #f59e0b;
+      color: #1f1400;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.35);
+    }
+
+    .btn-backup-top {
+      background: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-theme {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Main Mode Switcher Bar (Tabs) */
+    .mode-switcher-wrap {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      padding: 10px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mode-switcher {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      background: var(--bg-subtle);
+      padding: 6px;
+      border-radius: 14px;
+    }
+
+    .mode-tab {
+      border: none;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: transparent;
+      color: var(--text-muted);
+      transition: all 0.18s ease;
+    }
+
+    .mode-tab.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(2, 106, 167, 0.28);
+    }
+
+    body.dark-mode .mode-tab.active {
+      color: #061826;
+    }
+
+    .tab-pill {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.25);
+      font-weight: 700;
+    }
+
+    .mode-tab:not(.active) .tab-pill {
+      background: var(--accent-gold-bg);
+      color: var(--accent-gold);
+      border: 1px solid var(--accent-gold-border);
+    }
+
+    /* Container */
+    .container {
+      max-width: 1120px;
+      margin: 18px auto 0;
+      padding: 0 16px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Summary Cards */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 768px) {
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-card.gold-highlight {
+      border-color: var(--accent-gold-border);
+      background: linear-gradient(135deg, var(--bg-card) 60%, var(--accent-gold-bg) 100%);
+      cursor: pointer;
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .stat-value span {
+      font-size: 14px;
+      font-weight: 500;
+      margin-left: 4px;
+    }
+
+    .stat-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .stat-card.gold-highlight .stat-icon {
+      background: var(--accent-gold-bg);
+      color: var(--accent-gold);
+    }
+
+    /* Main 2-Column Layout */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .title-bar {
+      width: 5px;
+      height: 20px;
+      border-radius: 99px;
+      background: linear-gradient(180deg, var(--primary), var(--accent-gold));
+    }
+
+    .btn-link {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 12px;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    /* Form Controls */
+    .form-group {
+      margin-bottom: 14px;
+      position: relative;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .form-label .req {
+      color: var(--danger);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .form-control:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(2, 106, 167, 0.14);
+    }
+
+    .thai-date-hint {
+      font-size: 12px;
+      color: var(--primary);
+      margin-top: 5px;
+      font-weight: 600;
+    }
+
+    /* Smart Autocomplete Dropdown */
+    .autocomplete-list {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: var(--bg-card);
+      border: 1.5px solid var(--primary);
+      border-radius: var(--radius-md);
+      margin-top: 4px;
+      max-height: 220px;
+      overflow-y: auto;
+      box-shadow: var(--shadow-md);
+    }
+
+    .autocomplete-item {
+      padding: 10px 14px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .autocomplete-item:last-child {
+      border-bottom: none;
+    }
+
+    .autocomplete-item:hover,
+    .autocomplete-item:active {
+      background: var(--primary-light);
+    }
+
+    .ac-name {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text-main);
+    }
+
+    .ac-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .input-with-unit {
+      position: relative;
+    }
+
+    .input-with-unit input {
+      padding-right: 44px;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .input-unit {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 13px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .total-preview-box {
+      background: linear-gradient(135deg, var(--primary-light), var(--accent-gold-bg));
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .total-preview-label {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .total-preview-num {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    /* Checkbox Box */
+    .checkbox-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-input);
+      cursor: pointer;
+      margin-bottom: 16px;
+      user-select: none;
+    }
+
+    .checkbox-card input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      margin-top: 2px;
+      accent-color: var(--success);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .checkbox-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .checkbox-desc {
+      font-size: 12px;
+      color: var(--accent-gold);
+      margin-top: 2px;
+    }
+
+    .checkbox-card.checked {
+      border-color: var(--success);
+      background: var(--success-bg);
+    }
+
+    .checkbox-card.checked .checkbox-desc {
+      color: var(--success);
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #014f80 0%, #026aa7 100%);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(2, 106, 167, 0.3);
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .btn-submit:active {
+      transform: scale(0.98);
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    /* Filter Pills */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-pill.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    body.dark-mode .filter-pill.active {
+      color: #061826;
+    }
+
+    /* Record Items */
+    .record-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .record-item {
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      background: var(--bg-card);
+    }
+
+    .record-item.unpaid {
+      border-color: var(--accent-gold-border);
+      background: linear-gradient(to right, var(--accent-gold-bg), var(--bg-card) 25%);
+    }
+
+    .record-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .record-name-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .record-name {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .status-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 99px;
+    }
+
+    .status-unpaid {
+      background: var(--accent-gold-bg);
+      color: var(--accent-gold);
+      border: 1px solid var(--accent-gold-border);
+    }
+
+    .status-paid {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .record-meta {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .record-price-box {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .record-amount {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--accent-gold);
+    }
+
+    .record-item.paid .record-amount {
+      color: var(--success);
+    }
+
+    .record-calc {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .record-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-color);
+      gap: 8px;
+    }
+
+    .action-btns {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-bill-one {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-color: var(--border-color);
+    }
+
+    .btn-mark-paid {
+      background: var(--success);
+      color: #ffffff;
+    }
+
+    .btn-mark-unpaid {
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border-color: var(--border-color);
+    }
+
+    .btn-del {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 6px;
+      font-size: 15px;
+      border-radius: 6px;
+    }
+
+    .btn-del:hover {
+      color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .btn-load-more {
+      width: 100%;
+      padding: 11px;
+      margin-top: 8px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--primary);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Own Farm Cycle Badges & Cards */
+    .cycle-item {
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+      background: var(--bg-card);
+    }
+
+    .cycle-item.overdue {
+      border-color: var(--danger);
+      background: linear-gradient(to right, var(--danger-bg), var(--bg-card) 22%);
+    }
+
+    .cycle-item.due-today {
+      border-color: var(--warning);
+      background: linear-gradient(to right, var(--warning-bg), var(--bg-card) 22%);
+    }
+
+    .cycle-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 99px;
+      display: inline-block;
+    }
+
+    .cycle-overdue {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .cycle-today {
+      background: var(--warning);
+      color: #ffffff;
+    }
+
+    .cycle-upcoming {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .btn-respray {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    body.dark-mode .btn-respray {
+      color: #061826;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* Toast Notification */
+    .toast-banner {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: #0f2942;
+      color: #ffffff;
+      padding: 11px 20px;
+      border-radius: 99px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      z-index: 400;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      white-space: nowrap;
+    }
+
+    .toast-banner.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* Drawer / Modal for Invoice PNG & Backup */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 18, 32, 0.72);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      backdrop-filter: blur(3px);
+    }
+
+    .modal-box {
+      background: var(--bg-card);
+      color: var(--text-main);
+      width: 100%;
+      max-width: 540px;
+      max-height: 92vh;
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+      border: 1px solid var(--border-color);
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h3 {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .btn-close-modal {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: none;
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .customer-chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .customer-chip {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .customer-chip.active {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    body.dark-mode .customer-chip.active {
+      color: #061826;
+    }
+
+    .invoice-preview-wrap {
+      background: #e2e8f0;
+      padding: 12px;
+      border-radius: 14px;
+      text-align: center;
+    }
+
+    .invoice-preview-wrap img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+      display: block;
+      margin: 0 auto;
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border-color);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-modal-action {
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-download-png {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    body.dark-mode .btn-download-png {
+      color: #061826;
+    }
+
+    .btn-fullscreen-png {
+      background: var(--accent-gold);
+      color: #1f1400;
+    }
+
+    /* Fullscreen Image Viewer for APK Long-Press Save */
+    .fullscreen-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: #000000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .fullscreen-tip {
+      color: #fbbf24;
+      font-size: 13px;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .fullscreen-overlay img {
+      max-width: 100%;
+      max-height: 80vh;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+
+    .btn-exit-fs {
+      margin-top: 14px;
+      padding: 10px 24px;
+      border-radius: 99px;
+      border: 1px solid #ffffff;
+      background: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">🚁</div>
+        <div class="brand-text">
+          <h1>บันทึกบินโดรนเกษตร <span class="badge-offline">Offline</span></h1>
+          <p>ระบบจัดการงานพ่นยา &amp; ออกใบแจ้งหนี้</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn-top btn-invoice-top" onclick="openInvoiceModal()">
+          📄 ออกใบแจ้งหนี้ <span id="unpaidCustomerCountBadge" style="background:rgba(0,0,0,0.18);padding:1px 7px;border-radius:99px;">0</span>
+        </button>
+        <button type="button" class="btn-top btn-backup-top" onclick="openBackupModal()">
+          💾 สำรองข้อมูล
+        </button>
+        <button type="button" class="btn-theme" id="themeToggleBtn" onclick="toggleTheme()" title="สลับโหมดสว่าง/มืด">
+          🌙
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Mode Switcher (2 Tabs) -->
+  <div class="mode-switcher-wrap">
+    <div class="mode-switcher">
+      <button type="button" class="mode-tab active" id="tabBtnClient" onclick="switchMode('client')">
+        👨‍🌾 รับจ้างลูกค้า <span class="tab-pill" id="clientTabCount">0</span>
+      </button>
+      <button type="button" class="mode-tab" id="tabBtnOwn" onclick="switchMode('own')">
+        🌱 ไร่ตัวเอง (นับรอบฉีด) <span class="tab-pill" id="ownTabDueCount">0</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== SECTION 1: รับจ้างลูกค้า ==================== -->
+  <main class="container" id="sectionClient">
+    <!-- Summary Stats -->
+    <div class="summary-grid">
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">พื้นที่บินรวมทั้งหมด</div>
+          <div class="stat-value"><span id="statTotalRai" style="font-size:24px;font-weight:700;margin:0;">0</span><span>ไร่</span></div>
+        </div>
+        <div class="stat-icon">🌐</div>
+      </div>
+
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">รับชำระแล้ว (จ่ายแล้ว)</div>
+          <div class="stat-value" style="color:var(--success);"><span id="statPaidMoney" style="font-size:24px;font-weight:700;margin:0;">0</span><span>บาท</span></div>
+        </div>
+        <div class="stat-icon" style="background:var(--success-bg);color:var(--success);">✅</div>
+      </div>
+
+      <div class="stat-card gold-highlight" onclick="openInvoiceModal()">
+        <div>
+          <div class="stat-label">ยอดค้างชำระรวม (กดออกบิล)</div>
+          <div class="stat-value" style="color:var(--accent-gold);"><span id="statUnpaidMoney" style="font-size:24px;font-weight:700;margin:0;">0</span><span>บาท</span></div>
+        </div>
+        <div class="stat-icon">💰</div>
+      </div>
+    </div>
+
+    <div class="main-grid">
+      <!-- Form Card -->
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="title-bar"></span> บันทึกงานบินลูกค้า</div>
+          <button type="button" class="btn-link" onclick="resetClientForm()">ล้างค่าฟอร์ม</button>
+        </div>
+
+        <form id="clientForm" onsubmit="saveClientRecord(event)">
+          <div class="form-group">
+            <label class="form-label">วันที่ปฏิบัติงาน <span class="req">*</span></label>
+            <input type="date" id="cDate" class="form-control" required oninput="updateThaiDateHint('cDate', 'cDateThaiHint')" />
+            <div class="thai-date-hint" id="cDateThaiHint"></div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">ชื่อลูกค้า <span class="req">*</span></label>
+            <input type="text" id="cName" class="form-control" placeholder="พิมพ์ชื่อลูกค้า เช่น ลุงสมชาย..." autocomplete="off" required oninput="debouncedAutocomplete()" onfocus="handleCustomerAutocomplete()" />
+            <div class="autocomplete-list hidden" id="customerAutocompleteList"></div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">สถานที่ / แปลงนา <span class="req">*</span></label>
+            <input type="text" id="cLocation" class="form-control" placeholder="เช่น ทุ่งหนองโพ, แปลงข้างวัด..." required />
+          </div>
+
+          <div class="row-2">
+            <div class="form-group">
+              <label class="form-label">จำนวนไร่ (จำนวนเต็ม) <span class="req">*</span></label>
+              <div class="input-with-unit">
+                <input type="number" id="cRai" class="form-control" min="1" step="1" placeholder="0" required oninput="this.value = this.value.replace(/[^0-9]/g, ''); calcClientTotal();" />
+                <span class="input-unit">ไร่</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">ราคาต่อไร่ (แก้ไขได้)</label>
+              <div class="input-with-unit">
+                <input type="number" id="cRate" class="form-control" min="0" step="1" value="50" required oninput="calcClientTotal()" />
+                <span class="input-unit">บาท</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="total-preview-box">
+            <div>
+              <div class="total-preview-label">ยอดรวมค่าบริการรายการนี้</div>
+              <div class="total-preview-label" id="cCalcFormula">0 ไร่ × 50 บาท</div>
+            </div>
+            <div class="total-preview-num"><span id="cTotalPreview">0</span> บาท</div>
+          </div>
+
+          <label class="checkbox-card" id="cPaidCard">
+            <input type="checkbox" id="cIsPaid" onchange="updatePaidCheckboxUI()" />
+            <div>
+              <div class="checkbox-title">จ่ายเงินแล้ว</div>
+              <div class="checkbox-desc" id="cPaidDesc">สถานะปัจจุบัน: ยังไม่จ่าย (จะถูกบันทึกเป็นยอดค้างชำระ)</div>
+            </div>
+          </label>
+
+          <button type="submit" id="btnSubmitClient" class="btn-submit">✓ บันทึกรายการบิน</button>
+        </form>
+      </section>
+
+      <!-- History List Card -->
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="title-bar"></span> ประวัติการบินโดรน <span class="tab-pill" id="filteredCountBadge">0 รายการ</span></div>
+          <input type="text" id="searchInput" class="form-control" style="max-width:230px;padding:8px 12px;font-size:13px;" placeholder="🔍 ค้นหาชื่อลูกค้า / สถานที่..." oninput="debouncedSearch()" />
+        </div>
+
+        <div class="filter-bar">
+          <button type="button" class="filter-pill active" id="filterAll" onclick="setClientFilter('all')">ทั้งหมด</button>
+          <button type="button" class="filter-pill" id="filterUnpaid" onclick="setClientFilter('unpaid')">ยังไม่จ่าย (ค้างชำระ)</button>
+          <button type="button" class="filter-pill" id="filterPaid" onclick="setClientFilter('paid')">จ่ายแล้ว</button>
+        </div>
+
+        <div class="record-list" id="clientRecordList"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ==================== SECTION 2: ไร่ตัวเอง (นับรอบฉีด) ==================== -->
+  <main class="container hidden" id="sectionOwn">
+    <div class="main-grid">
+      <!-- Form Card for Own Farm -->
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="title-bar"></span> บันทึกแปลงไร่ตัวเอง</div>
+          <button type="button" class="btn-link" onclick="resetOwnForm()">ล้างค่าฟอร์ม</button>
+        </div>
+
+        <form id="ownForm" onsubmit="saveOwnRecord(event)">
+          <div class="form-group">
+            <label class="form-label">ชื่อแปลง / ไร่ของตัวเอง <span class="req">*</span></label>
+            <input type="text" id="oPlotName" class="form-control" placeholder="เช่น ไร่ 1, ไร่ 2, แปลงท้ายคลอง..." required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">วันที่บินฉีดล่าสุด <span class="req">*</span></label>
+            <input type="date" id="oDate" class="form-control" required oninput="updateThaiDateHint('oDate', 'oDateThaiHint'); updateNextSprayPreview();" />
+            <div class="thai-date-hint" id="oDateThaiHint"></div>
+          </div>
+
+          <div class="row-2">
+            <div class="form-group">
+              <label class="form-label">จำนวนไร่ (จำนวนเต็ม) <span class="req">*</span></label>
+              <div class="input-with-unit">
+                <input type="number" id="oRai" class="form-control" min="1" step="1" placeholder="0" required oninput="this.value = this.value.replace(/[^0-9]/g, '');" />
+                <span class="input-unit">ไร่</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">อีกกี่วันถึงจะบินต่อได้ <span class="req">*</span></label>
+              <div class="input-with-unit">
+                <input type="number" id="oCycleDays" class="form-control" min="1" step="1" placeholder="เช่น 7 หรือ 14" required oninput="this.value = this.value.replace(/[^0-9]/g, ''); updateNextSprayPreview();" />
+                <span class="input-unit">วัน</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="total-preview-box">
+            <div>
+              <div class="total-preview-label">กำหนดวันบินรอบถัดไป</div>
+              <div style="font-size:15px;font-weight:700;color:var(--primary);" id="oNextDatePreview">กรุณาระบุจำนวนวัน</div>
+            </div>
+            <div style="font-size:24px;">📅</div>
+          </div>
+
+          <button type="submit" id="btnSubmitOwn" class="btn-submit">✓ บันทึกแปลงไร่ตัวเอง</button>
+        </form>
+      </section>
+
+      <!-- List of Own Farm Plots -->
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="title-bar"></span> รายการแปลงไร่ตัวเอง (เรียงตามความเร่งด่วน)</div>
+        </div>
+        <div class="record-list" id="ownRecordList"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ==================== MODAL: ออกใบแจ้งหนี้ PNG ==================== -->
+  <div class="modal-backdrop hidden" id="invoiceModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>📄 ออกใบแจ้งหนี้รวมบิล (PNG)</h3>
+        <button type="button" class="btn-close-modal" onclick="closeInvoiceModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:13px;font-weight:600;margin-bottom:8px;">เลือกรายชื่อลูกค้าที่ค้างชำระ:</div>
+        <div class="customer-chip-list" id="unpaidCustomerChips"></div>
+
+        <div id="invoiceContentArea" class="hidden">
+          <div class="invoice-preview-wrap">
+            <img id="invoicePngImg" alt="ใบแจ้งหนี้ค่าบริการบินโดรนเกษตร" />
+          </div>
+          <canvas id="invoiceCanvas" class="hidden"></canvas>
+        </div>
+
+        <div id="noUnpaidMsg" class="empty-state hidden">
+          🎉 ยังไม่มีรายการค้างชำระของลูกค้าในระบบครับ
+        </div>
+      </div>
+      <div class="modal-footer" id="invoiceModalFooter">
+        <button type="button" class="btn-modal-action btn-download-png" onclick="downloadInvoicePng()">
+          ⬇️ บันทึกรูป PNG
+        </button>
+        <button type="button" class="btn-modal-action btn-fullscreen-png" onclick="openFullscreenPng()">
+          🔍 ขยายเต็มจอ (แตะค้างบันทึก)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: สำรองและกู้คืนข้อมูล ==================== -->
+  <div class="modal-backdrop hidden" id="backupModal">
+    <div class="modal-box" style="max-width:440px;">
+      <div class="modal-header">
+        <h3>💾 สำรอง / กู้คืนข้อมูลในเครื่อง</h3>
+        <button type="button" class="btn-close-modal" onclick="closeBackupModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px;line-height:1.5;">
+          ข้อมูลทั้งหมดถูกเก็บไว้ในเครื่องของคุณแบบ 100% หากต้องการย้ายเครื่องหรือล้างข้อมูลเบราว์เซอร์ สามารถดาวน์โหลดไฟล์สำรองเก็บไว้ได้ครับ
+        </p>
+        <button type="button" class="btn-submit" style="margin-bottom:12px;" onclick="exportBackupJson()">
+          ⬇️ ดาวน์โหลดไฟล์สำรองข้อมูล (.json)
+        </button>
+        <div style="border-top:1px solid var(--border-color);padding-top:14px;margin-top:6px;">
+          <label class="form-label">นำเข้าไฟล์สำรองข้อมูลเดิม (.json):</label>
+          <input type="file" id="importFileInput" accept=".json" class="form-control" onchange="importBackupJson(event)" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FULLSCREEN PNG VIEWER ==================== -->
+  <div class="fullscreen-overlay hidden" id="fullscreenPngOverlay">
+    <div class="fullscreen-tip">💡 สำหรับมือถือ/แอป APK: แตะค้างที่รูปใบแจ้งหนี้แล้วเลือก "บันทึกรูปภาพ" ได้ทันที</div>
+    <img id="fullscreenPngImg" alt="ใบแจ้งหนี้เต็มจอ" />
+    <button type="button" class="btn-exit-fs" onclick="closeFullscreenPng()">ปิดหน้าต่างเต็มจอ</button>
+  </div>
+
+  <!-- Toast Notification Banner -->
+  <div class="toast-banner" id="toastBanner"></div>
+
+  <script>
+    const KEY_CLIENT_RECORDS = 'drone_agri_client_records_v2';
+    const KEY_OWN_RECORDS = 'drone_agri_own_records_v2';
+    const KEY_THEME = 'drone_agri_theme_v2';
+
+    const PAGE_SIZE = 30;
+    let clientRecords = [];
+    let ownRecords = [];
+    let cachedCustomerIndex = [];
+    let currentFilter = 'all';
+    let currentDisplayLimit = PAGE_SIZE;
+    let selectedInvoiceCustomer = '';
+    let currentInvoiceDataUrl = '';
+    let isSubmitting = false;
+    let searchTimer = null;
+    let acTimer = null;
+    let toastTimer = null;
+
+    const THAI_MONTHS = [
+      'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+      'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+    ];
+    const THAI_MONTHS_SHORT = [
+      'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.',
+      'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'
+    ];
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadData();
+      rebuildCustomerIndex();
+      initTheme();
+      setTodayDefault('cDate', 'cDateThaiHint');
+      setTodayDefault('oDate', 'oDateThaiHint');
+      renderClientSection();
+      renderOwnSection();
+
+      document.addEventListener('click', (e) => {
+        const list = document.getElementById('customerAutocompleteList');
+        const input = document.getElementById('cName');
+        if (!list.contains(e.target) && e.target !== input) {
+          list.classList.add('hidden');
+        }
+      });
+    });
+
+    function showToast(msg) {
+      const el = document.getElementById('toastBanner');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('show');
+      }, 2400);
+    }
+
+    function loadData() {
+      try {
+        clientRecords = JSON.parse(localStorage.getItem(KEY_CLIENT_RECORDS)) || [];
+        ownRecords = JSON.parse(localStorage.getItem(KEY_OWN_RECORDS)) || [];
+      } catch (e) {
+        clientRecords = [];
+        ownRecords = [];
+      }
+    }
+
+    function saveClientData() {
+      localStorage.setItem(KEY_CLIENT_RECORDS, JSON.stringify(clientRecords));
+      rebuildCustomerIndex();
+    }
+
+    function saveOwnData() {
+      localStorage.setItem(KEY_OWN_RECORDS, JSON.stringify(ownRecords));
+    }
+
+    function rebuildCustomerIndex() {
+      const map = {};
+      for (let i = clientRecords.length - 1; i >= 0; i--) {
+        const r = clientRecords[i];
+        const name = r.customer.trim();
+        if (!map[name]) {
+          map[name] = { name, lowerName: name.toLowerCase(), count: 0, lastLocation: r.location };
+        }
+        map[name].count += 1;
+        map[name].lastLocation = r.location;
+      }
+      cachedCustomerIndex = Object.values(map);
+    }
+
+    function initTheme() {
+      const savedTheme = localStorage.getItem(KEY_THEME);
+      if (savedTheme === 'dark') {
+        document.body.classList.add('dark-mode');
+        document.getElementById('themeToggleBtn').textContent = '☀️';
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = document.body.classList.toggle('dark-mode');
+      localStorage.setItem(KEY_THEME, isDark ? 'dark' : 'light');
+      document.getElementById('themeToggleBtn').textContent = isDark ? '☀️' : '🌙';
+    }
+
+    function switchMode(mode) {
+      const secClient = document.getElementById('sectionClient');
+      const secOwn = document.getElementById('sectionOwn');
+      const btnClient = document.getElementById('tabBtnClient');
+      const btnOwn = document.getElementById('tabBtnOwn');
+
+      if (mode === 'client') {
+        secClient.classList.remove('hidden');
+        secOwn.classList.add('hidden');
+        btnClient.classList.add('active');
+        btnOwn.classList.remove('active');
+      } else {
+        secClient.classList.add('hidden');
+        secOwn.classList.remove('hidden');
+        btnClient.classList.remove('active');
+        btnOwn.classList.add('active');
+      }
+    }
+
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function setTodayDefault(inputId, hintId) {
+      const el = document.getElementById(inputId);
+      el.value = getTodayISO();
+      updateThaiDateHint(inputId, hintId);
+    }
+
+    function formatThaiDate(isoStr, shortMonth = false) {
+      if (!isoStr) return '';
+      const parts = isoStr.split('-');
+      if (parts.length !== 3) return isoStr;
+      const y = parseInt(parts[0], 10) + 543;
+      const m = parseInt(parts[1], 10) - 1;
+      const d = parseInt(parts[2], 10);
+      const monthName = shortMonth ? THAI_MONTHS_SHORT[m] : THAI_MONTHS[m];
+      return `${d} ${monthName} ${y}`;
+    }
+
+    function updateThaiDateHint(inputId, hintId) {
+      const val = document.getElementById(inputId).value;
+      document.getElementById(hintId).textContent = val ? `ตรงกับวันที่: ${formatThaiDate(val, false)}` : '';
+    }
+
+    // ==================== CLIENT SECTION LOGIC ====================
+    function debouncedAutocomplete() {
+      clearTimeout(acTimer);
+      acTimer = setTimeout(handleCustomerAutocomplete, 120);
+    }
+
+    function handleCustomerAutocomplete() {
+      const query = document.getElementById('cName').value.trim().toLowerCase();
+      const listEl = document.getElementById('customerAutocompleteList');
+
+      if (cachedCustomerIndex.length === 0) {
+        listEl.classList.add('hidden');
+        return;
+      }
+
+      const matches = query
+        ? cachedCustomerIndex.filter(c => c.lowerName.includes(query))
+        : cachedCustomerIndex;
+
+      if (matches.length === 0) {
+        listEl.classList.add('hidden');
+        return;
+      }
+
+      listEl.innerHTML = matches.slice(0, 15).map(c => `
+        <div class="autocomplete-item" onclick="selectCustomerSuggestion('${escapeHtml(c.name)}', '${escapeHtml(c.lastLocation)}')">
+          <div>
+            <div class="ac-name">${escapeHtml(c.name)}</div>
+            <div class="ac-meta">แปลงล่าสุด: ${escapeHtml(c.lastLocation)}</div>
+          </div>
+          <span class="tab-pill">เคยบิน ${c.count} ครั้ง</span>
+        </div>
+      `).join('');
+
+      listEl.classList.remove('hidden');
+    }
+
+    function selectCustomerSuggestion(name, lastLoc) {
+      document.getElementById('cName').value = name;
+      const locInput = document.getElementById('cLocation');
+      if (!locInput.value.trim()) {
+        locInput.value = lastLoc;
+      }
+      document.getElementById('customerAutocompleteList').classList.add('hidden');
+    }
+
+    function calcClientTotal() {
+      const rai = parseInt(document.getElementById('cRai').value, 10) || 0;
+      const rate = parseInt(document.getElementById('cRate').value, 10) || 0;
+      const total = rai * rate;
+      document.getElementById('cCalcFormula').textContent = `${rai.toLocaleString()} ไร่ × ${rate.toLocaleString()} บาท`;
+      document.getElementById('cTotalPreview').textContent = total.toLocaleString();
+    }
+
+    function updatePaidCheckboxUI() {
+      const checked = document.getElementById('cIsPaid').checked;
+      const card = document.getElementById('cPaidCard');
+      const desc = document.getElementById('cPaidDesc');
+      if (checked) {
+        card.classList.add('checked');
+        desc.textContent = 'สถานะปัจจุบัน: จ่ายเงินแล้ว';
+      } else {
+        card.classList.remove('checked');
+        desc.textContent = 'สถานะปัจจุบัน: ยังไม่จ่าย (จะถูกบันทึกเป็นยอดค้างชำระ)';
+      }
+    }
+
+    function resetClientForm() {
+      setTodayDefault('cDate', 'cDateThaiHint');
+      document.getElementById('cName').value = '';
+      document.getElementById('cLocation').value = '';
+      document.getElementById('cRai').value = '';
+      document.getElementById('cRate').value = 50;
+      document.getElementById('cIsPaid').checked = false;
+      updatePaidCheckboxUI();
+      calcClientTotal();
+    }
+
+    function saveClientRecord(e) {
+      e.preventDefault();
+      if (isSubmitting) return;
+
+      const date = document.getElementById('cDate').value;
+      const customer = document.getElementById('cName').value.trim();
+      const location = document.getElementById('cLocation').value.trim();
+      const rai = parseInt(document.getElementById('cRai').value, 10) || 0;
+      const rate = parseInt(document.getElementById('cRate').value, 10) || 0;
+      const isPaid = document.getElementById('cIsPaid').checked;
+
+      if (!date || !customer || !location || rai <= 0) {
+        showToast('⚠️ กรุณากรอกข้อมูลและจำนวนไร่ให้ครบถ้วน');
+        return;
+      }
+
+      isSubmitting = true;
+      const btn = document.getElementById('btnSubmitClient');
+      btn.disabled = true;
+
+      clientRecords.unshift({
+        id: 'c_' + Date.now(),
+        date,
+        customer,
+        location,
+        rai,
+        rate,
+        total: rai * rate,
+        isPaid
+      });
+
+      saveClientData();
+      resetClientForm();
+      renderClientSection();
+      showToast(`✓ บันทึกงานของ "${customer}" เรียบร้อยแล้ว`);
+
+      setTimeout(() => {
+        isSubmitting = false;
+        btn.disabled = false;
+      }, 300);
+    }
+
+    function toggleClientPaidStatus(id) {
+      const idx = clientRecords.findIndex(r => r.id === id);
+      if (idx !== -1) {
+        clientRecords[idx].isPaid = !clientRecords[idx].isPaid;
+        saveClientData();
+        renderClientSection();
+        showToast(clientRecords[idx].isPaid ? '✓ เปลี่ยนสถานะเป็น "จ่ายแล้ว"' : '↩️ เปลี่ยนกลับเป็น "ยังไม่จ่าย"');
+      }
+    }
+
+    function deleteClientRecord(id) {
+      if (!confirm('ต้องการลบรายการบันทึกนี้ใช่หรือไม่?')) return;
+      clientRecords = clientRecords.filter(r => r.id !== id);
+      saveClientData();
+      renderClientSection();
+      showToast('🗑️ ลบรายการเรียบร้อยแล้ว');
+    }
+
+    function setClientFilter(filter) {
+      currentFilter = filter;
+      currentDisplayLimit = PAGE_SIZE;
+      document.getElementById('filterAll').classList.toggle('active', filter === 'all');
+      document.getElementById('filterUnpaid').classList.toggle('active', filter === 'unpaid');
+      document.getElementById('filterPaid').classList.toggle('active', filter === 'paid');
+      renderClientList();
+    }
+
+    function debouncedSearch() {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        currentDisplayLimit = PAGE_SIZE;
+        renderClientList();
+      }, 160);
+    }
+
+    function loadMoreClientRecords() {
+      currentDisplayLimit += PAGE_SIZE;
+      renderClientList();
+    }
+
+    function renderClientStats() {
+      let totalRai = 0;
+      let paidMoney = 0;
+      let unpaidMoney = 0;
+      const unpaidCustomers = new Set();
+
+      for (let i = 0; i < clientRecords.length; i++) {
+        const r = clientRecords[i];
+        totalRai += r.rai;
+        if (r.isPaid) {
+          paidMoney += r.total;
+        } else {
+          unpaidMoney += r.total;
+          unpaidCustomers.add(r.customer.trim());
+        }
+      }
+
+      document.getElementById('statTotalRai').textContent = totalRai.toLocaleString();
+      document.getElementById('statPaidMoney').textContent = paidMoney.toLocaleString();
+      document.getElementById('statUnpaidMoney').textContent = unpaidMoney.toLocaleString();
+      document.getElementById('unpaidCustomerCountBadge').textContent = unpaidCustomers.size;
+      document.getElementById('clientTabCount').textContent = clientRecords.length;
+    }
+
+    function renderClientList() {
+      const listEl = document.getElementById('clientRecordList');
+      const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+
+      const filtered = clientRecords.filter(r => {
+        if (currentFilter === 'unpaid' && r.isPaid) return false;
+        if (currentFilter === 'paid' && !r.isPaid) return false;
+        if (keyword) {
+          return r.customer.toLowerCase().includes(keyword) || r.location.toLowerCase().includes(keyword);
+        }
+        return true;
+      });
+
+      document.getElementById('filteredCountBadge').textContent = `${filtered.length} รายการ`;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="empty-state">ยังไม่มีรายการบันทึกในหมวดนี้ครับ</div>`;
+        return;
+      }
+
+      const visibleItems = filtered.slice(0, currentDisplayLimit);
+      let html = visibleItems.map(r => `
+        <div class="record-item ${r.isPaid ? 'paid' : 'unpaid'}">
+          <div class="record-top">
+            <div>
+              <div class="record-name-row">
+                <span class="record-name">${escapeHtml(r.customer)}</span>
+                <span class="status-badge ${r.isPaid ? 'status-paid' : 'status-unpaid'}">
+                  ${r.isPaid ? '✓ จ่ายแล้ว' : '● ยังไม่จ่าย'}
+                </span>
+              </div>
+              <div class="record-meta">📅 ${formatThaiDate(r.date, true)} &nbsp;|&nbsp; 📍 ${escapeHtml(r.location)}</div>
+            </div>
+            <div class="record-price-box">
+              <div class="record-amount">${r.total.toLocaleString()} ฿</div>
+              <div class="record-calc">${r.rai} ไร่ × ${r.rate} บ.</div>
+            </div>
+          </div>
+
+          <div class="record-actions">
+            <button type="button" class="btn-del" onclick="deleteClientRecord('${r.id}')" title="ลบรายการ">🗑️</button>
+            <div class="action-btns">
+              ${!r.isPaid ? `
+                <button type="button" class="btn-sm btn-bill-one" onclick="openInvoiceModalForCustomer('${escapeHtml(r.customer)}')">
+                  📄 ออกบิลคนนี้
+                </button>
+                <button type="button" class="btn-sm btn-mark-paid" onclick="toggleClientPaidStatus('${r.id}')">
+                  ✓ จ่ายแล้ว
+                </button>
+              ` : `
+                <button type="button" class="btn-sm btn-mark-unpaid" onclick="toggleClientPaidStatus('${r.id}')">
+                  ↩️ ยกเลิกสถานะจ่าย
+                </button>
+              `}
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      if (filtered.length > currentDisplayLimit) {
+        const remaining = filtered.length - currentDisplayLimit;
+        html += `<button type="button" class="btn-load-more" onclick="loadMoreClientRecords()">⬇️ โหลดรายการเพิ่มเติม (เหลืออีก ${remaining} รายการ)</button>`;
+      }
+
+      listEl.innerHTML = html;
+    }
+
+    function renderClientSection() {
+      renderClientStats();
+      renderClientList();
+    }
+
+    // ==================== OWN FARM SECTION LOGIC ====================
+    function addDaysToISO(isoDate, days) {
+      const parts = isoDate.split('-');
+      const d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+      d.setDate(d.getDate() + days);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function getDaysDiffFromToday(targetIso) {
+      const todayParts = getTodayISO().split('-');
+      const targetParts = targetIso.split('-');
+      const t1 = new Date(todayParts[0], todayParts[1] - 1, todayParts[2]);
+      const t2 = new Date(targetParts[0], targetParts[1] - 1, targetParts[2]);
+      return Math.round((t2 - t1) / (1000 * 60 * 60 * 24));
+    }
+
+    function updateNextSprayPreview() {
+      const dateVal = document.getElementById('oDate').value;
+      const daysVal = parseInt(document.getElementById('oCycleDays').value, 10);
+      const previewEl = document.getElementById('oNextDatePreview');
+
+      if (!dateVal || !daysVal || daysVal <= 0) {
+        previewEl.textContent = 'กรุณาระบุจำนวนวัน';
+        return;
+      }
+
+      const nextIso = addDaysToISO(dateVal, daysVal);
+      const diff = getDaysDiffFromToday(nextIso);
+      let diffText = '';
+      if (diff > 0) diffText = `(อีก ${diff} วัน)`;
+      else if (diff === 0) diffText = `(ครบกำหนดวันนี้!)`;
+      else diffText = `(เลยกำหนดมาแล้ว ${Math.abs(diff)} วัน)`;
+
+      previewEl.textContent = `${formatThaiDate(nextIso, true)} ${diffText}`;
+    }
+
+    function resetOwnForm() {
+      document.getElementById('oPlotName').value = '';
+      setTodayDefault('oDate', 'oDateThaiHint');
+      document.getElementById('oRai').value = '';
+      document.getElementById('oCycleDays').value = '';
+      updateNextSprayPreview();
+    }
+
+    function saveOwnRecord(e) {
+      e.preventDefault();
+      if (isSubmitting) return;
+
+      const plotName = document.getElementById('oPlotName').value.trim();
+      const lastDate = document.getElementById('oDate').value;
+      const rai = parseInt(document.getElementById('oRai').value, 10) || 0;
+      const cycleDays = parseInt(document.getElementById('oCycleDays').value, 10) || 0;
+
+      if (!plotName || !lastDate || rai <= 0 || cycleDays <= 0) {
+        showToast('⚠️ กรุณากรอกข้อมูลแปลงไร่ตัวเองให้ครบถ้วน');
+        return;
+      }
+
+      isSubmitting = true;
+      const btn = document.getElementById('btnSubmitOwn');
+      btn.disabled = true;
+
+      ownRecords.unshift({
+        id: 'o_' + Date.now(),
+        plotName,
+        lastDate,
+        rai,
+        cycleDays
+      });
+
+      saveOwnData();
+      resetOwnForm();
+      renderOwnSection();
+      showToast(`✓ บันทึกแปลง "${plotName}" เรียบร้อยแล้ว`);
+
+      setTimeout(() => {
+        isSubmitting = false;
+        btn.disabled = false;
+      }, 300);
+    }
+
+    function resprayOwnPlotToday(id) {
+      const idx = ownRecords.findIndex(r => r.id === id);
+      if (idx === -1) return;
+      ownRecords[idx].lastDate = getTodayISO();
+      saveOwnData();
+      renderOwnSection();
+      showToast(`🚁 อัปเดต "${ownRecords[idx].plotName}" เป็นรอบบินใหม่วันนี้แล้ว`);
+    }
+
+    function deleteOwnRecord(id) {
+      if (!confirm('ต้องการลบข้อมูลแปลงนี้ใช่หรือไม่?')) return;
+      ownRecords = ownRecords.filter(r => r.id !== id);
+      saveOwnData();
+      renderOwnSection();
+      showToast('🗑️ ลบแปลงเรียบร้อยแล้ว');
+    }
+
+    function renderOwnSection() {
+      const listEl = document.getElementById('ownRecordList');
+
+      const enriched = ownRecords.map(r => {
+        const nextDate = addDaysToISO(r.lastDate, r.cycleDays);
+        const diffDays = getDaysDiffFromToday(nextDate);
+        return { ...r, nextDate, diffDays };
+      }).sort((a, b) => a.diffDays - b.diffDays);
+
+      const dueCount = enriched.filter(r => r.diffDays <= 0).length;
+      document.getElementById('ownTabDueCount').textContent = dueCount > 0 ? `ครบกำหนด ${dueCount}` : enriched.length;
+
+      if (enriched.length === 0) {
+        listEl.innerHTML = `<div class="empty-state">ยังไม่มีข้อมูลแปลงไร่ตัวเอง กรอกฟอร์มด้านซ้ายเพื่อเริ่มนับรอบวันฉีดได้เลยครับ</div>`;
+        return;
+      }
+
+      listEl.innerHTML = enriched.map(r => {
+        let cardClass = '';
+        let badgeClass = 'cycle-upcoming';
+        let badgeText = `เหลืออีก ${r.diffDays} วัน`;
+
+        if (r.diffDays < 0) {
+          cardClass = 'overdue';
+          badgeClass = 'cycle-overdue';
+          badgeText = `⚠️ เลยกำหนดแล้ว ${Math.abs(r.diffDays)} วัน`;
+        } else if (r.diffDays === 0) {
+          cardClass = 'due-today';
+          badgeClass = 'cycle-today';
+          badgeText = `🔔 ครบกำหนดฉีดวันนี้!`;
+        }
+
+        return `
+          <div class="cycle-item ${cardClass}">
+            <div class="record-top">
+              <div>
+                <div class="record-name-row">
+                  <span class="record-name">🌱 ${escapeHtml(r.plotName)}</span>
+                  <span class="status-badge" style="background:var(--primary-light);color:var(--primary);">${r.rai} ไร่</span>
+                </div>
+                <div class="record-meta">
+                  ฉีดล่าสุด: <strong>${formatThaiDate(r.lastDate, true)}</strong> (รอบทุกๆ ${r.cycleDays} วัน)
+                </div>
+                <div class="record-meta" style="color:var(--text-main);font-weight:600;margin-top:3px;">
+                  กำหนดฉีดรอบถัดไป: ${formatThaiDate(r.nextDate, true)}
+                </div>
+              </div>
+              <div>
+                <span class="cycle-badge ${badgeClass}">${badgeText}</span>
+              </div>
+            </div>
+
+            <div class="record-actions">
+              <button type="button" class="btn-del" onclick="deleteOwnRecord('${r.id}')" title="ลบแปลง">🗑️</button>
+              <button type="button" class="btn-respray" onclick="resprayOwnPlotToday('${r.id}')">
+                🚁 บินซ้ำรอบใหม่วันนี้ (เริ่มนับใหม่)
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== INVOICE PNG GENERATOR ====================
+    function openInvoiceModal() {
+      openInvoiceModalForCustomer('');
+    }
+
+    function openInvoiceModalForCustomer(preselectName) {
+      const modal = document.getElementById('invoiceModal');
+      const chipsEl = document.getElementById('unpaidCustomerChips');
+      const contentArea = document.getElementById('invoiceContentArea');
+      const noUnpaidMsg = document.getElementById('noUnpaidMsg');
+      const footer = document.getElementById('invoiceModalFooter');
+
+      const unpaidMap = {};
+      clientRecords.filter(r => !r.isPaid).forEach(r => {
+        const name = r.customer.trim();
+        if (!unpaidMap[name]) unpaidMap[name] = [];
+        unpaidMap[name].push(r);
+      });
+
+      const customerNames = Object.keys(unpaidMap);
+      modal.classList.remove('hidden');
+
+      if (customerNames.length === 0) {
+        chipsEl.innerHTML = '';
+        contentArea.classList.add('hidden');
+        footer.classList.add('hidden');
+        noUnpaidMsg.classList.remove('hidden');
+        return;
+      }
+
+      noUnpaidMsg.classList.add('hidden');
+      contentArea.classList.remove('hidden');
+      footer.classList.remove('hidden');
+
+      selectedInvoiceCustomer = (preselectName && unpaidMap[preselectName]) ? preselectName : customerNames[0];
+
+      chipsEl.innerHTML = customerNames.map(name => {
+        const totalAmt = unpaidMap[name].reduce((sum, item) => sum + item.total, 0);
+        const isActive = name === selectedInvoiceCustomer;
+        return `
+          <button type="button" class="customer-chip ${isActive ? 'active' : ''}" onclick="selectInvoiceCustomer('${escapeHtml(name)}')">
+            ${escapeHtml(name)} (${unpaidMap[name].length} รายการ • ${totalAmt.toLocaleString()} บ.)
+          </button>
+        `;
+      }).join('');
+
+      generateInvoicePng(selectedInvoiceCustomer, unpaidMap[selectedInvoiceCustomer]);
+    }
+
+    function selectInvoiceCustomer(name) {
+      openInvoiceModalForCustomer(name);
+    }
+
+    function closeInvoiceModal() {
+      document.getElementById('invoiceModal').classList.add('hidden');
+    }
+
+    function generateInvoicePng(customerName, items) {
+      const canvas = document.getElementById('invoiceCanvas');
+      const ctx = canvas.getContext('2d');
+      const fontStack = "'Noto Sans Thai', 'Sarabun', system-ui, sans-serif";
+
+      const width = 800;
+      const rowHeight = 64;
+      const headerHeight = 230;
+      const footerHeight = 160;
+      const height = headerHeight + (items.length * rowHeight) + footerHeight;
+
+      canvas.width = width;
+      canvas.height = height;
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, width, height);
+
+      const grad = ctx.createLinearGradient(0, 0, width, 0);
+      grad.addColorStop(0, '#014f80');
+      grad.addColorStop(1, '#026aa7');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, width, 125);
+
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(0, 125, width, 6);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `bold 30px ${fontStack}`;
+      ctx.fillText('ใบแจ้งหนี้ค่าบริการบินโดรนเกษตร', 40, 62);
+
+      ctx.font = `18px ${fontStack}`;
+      ctx.fillStyle = '#e0f2fe';
+      ctx.fillText(`วันที่ออกเอกสาร: ${formatThaiDate(getTodayISO(), false)}`, 40, 98);
+
+      ctx.fillStyle = '#f0f7ff';
+      ctx.fillRect(40, 150, width - 80, 60);
+      ctx.strokeStyle = '#cde0f2';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(40, 150, width - 80, 60);
+
+      ctx.fillStyle = '#0f2942';
+      ctx.font = `bold 21px ${fontStack}`;
+      ctx.fillText(`ลูกค้า: คุณ${customerName}`, 60, 188);
+
+      let y = 235;
+      ctx.fillStyle = '#0f2942';
+      ctx.fillRect(40, y, width - 80, 42);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `bold 16px ${fontStack}`;
+      ctx.fillText('วันที่บิน', 55, y + 27);
+      ctx.fillText('สถานที่ / แปลงนา', 210, y + 27);
+      ctx.textAlign = 'right';
+      ctx.fillText('จำนวนไร่ × ราคา', 610, y + 27);
+      ctx.fillText('รวมเงิน (บาท)', width - 55, y + 27);
+      ctx.textAlign = 'left';
+
+      y += 42;
+
+      let grandTotal = 0;
+      let totalRai = 0;
+
+      items.forEach((item, idx) => {
+        grandTotal += item.total;
+        totalRai += item.rai;
+
+        ctx.fillStyle = idx % 2 === 0 ? '#ffffff' : '#f8fbff';
+        ctx.fillRect(40, y, width - 80, rowHeight);
+
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.beginPath();
+        ctx.moveTo(40, y + rowHeight);
+        ctx.lineTo(width - 40, y + rowHeight);
+        ctx.stroke();
+
+        ctx.fillStyle = '#1e293b';
+        ctx.font = `16px ${fontStack}`;
+        ctx.fillText(formatThaiDate(item.date, true), 55, y + 38);
+
+        const locText = item.location.length > 22 ? item.location.slice(0, 22) + '...' : item.location;
+        ctx.fillText(locText, 210, y + 38);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#475569';
+        ctx.fillText(`${item.rai} ไร่ × ${item.rate} บ.`, 610, y + 38);
+
+        ctx.fillStyle = '#0f2942';
+        ctx.font = `bold 18px ${fontStack}`;
+        ctx.fillText(item.total.toLocaleString(), width - 55, y + 38);
+        ctx.textAlign = 'left';
+
+        y += rowHeight;
+      });
+
+      y += 20;
+      ctx.fillStyle = '#fef7e6';
+      ctx.fillRect(40, y, width - 80, 82);
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(40, y, width - 80, 82);
+
+      ctx.fillStyle = '#78350f';
+      ctx.font = `bold 18px ${fontStack}`;
+      ctx.fillText(`รวมพื้นที่ทั้งหมด: ${totalRai.toLocaleString()} ไร่ (${items.length} รายการ)`, 60, y + 34);
+
+      ctx.fillStyle = '#b45309';
+      ctx.font = `bold 26px ${fontStack}`;
+      ctx.textAlign = 'right';
+      ctx.fillText(`ยอดค้างชำระสุทธิ: ${grandTotal.toLocaleString()} บาท`, width - 60, y + 54);
+      ctx.textAlign = 'left';
+
+      currentInvoiceDataUrl = canvas.toDataURL('image/png');
+      document.getElementById('invoicePngImg').src = currentInvoiceDataUrl;
+      document.getElementById('fullscreenPngImg').src = currentInvoiceDataUrl;
+    }
+
+    function downloadInvoicePng() {
+      if (!currentInvoiceDataUrl) return;
+      const a = document.createElement('a');
+      a.href = currentInvoiceDataUrl;
+      a.download = `ใบแจ้งหนี้_${selectedInvoiceCustomer}_${getTodayISO()}.png`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast('⬇️ กำลังบันทึกไฟล์ PNG ใบแจ้งหนี้');
+    }
+
+    function openFullscreenPng() {
+      if (!currentInvoiceDataUrl) return;
+      document.getElementById('fullscreenPngOverlay').classList.remove('hidden');
+    }
+
+    function closeFullscreenPng() {
+      document.getElementById('fullscreenPngOverlay').classList.add('hidden');
+    }
+
+    // ==================== BACKUP & RESTORE ====================
+    function openBackupModal() {
+      document.getElementById('backupModal').classList.remove('hidden');
+    }
+
+    function closeBackupModal() {
+      document.getElementById('backupModal').classList.add('hidden');
+    }
+
+    function exportBackupJson() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        clientRecords,
+        ownRecords
+      };
+      const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(payload, null, 2));
+      const a = document.createElement('a');
+      a.href = dataStr;
+      a.download = `สำรองข้อมูลบินโดรน_${getTodayISO()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast('💾 ดาวน์โหลดไฟล์สำรองข้อมูลเรียบร้อย');
+    }
+
+    function importBackupJson(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed.clientRecords) && Array.isArray(parsed.ownRecords)) {
+            clientRecords = parsed.clientRecords;
+            ownRecords = parsed.ownRecords;
+            saveClientData();
+            saveOwnData();
+            renderClientSection();
+            renderOwnSection();
+            closeBackupModal();
+            showToast('✓ กู้คืนข้อมูลสำเร็จเรียบร้อยแล้ว!');
+          } else {
+            showToast('⚠️ รูปแบบไฟล์สำรองข้อมูลไม่ถูกต้อง');
+          }
+        } catch (err) {
+          showToast('⚠️ ไม่สามารถอ่านไฟล์ .json นี้ได้');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+
+  <!-- ระบบจดจำแอปลงเครื่องสำหรับใช้งานออฟไลน์ (PWA) -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
+  </script>
+</body>
+</html>
