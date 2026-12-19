@@ -9,7 +9,6 @@
   <link rel="apple-touch-icon" href="icon.png">
   <style>
     :root {
-      /* โทนสีมงคลธาตุน้ำ-ธาตุดิน (ฟ้าคราม-น้ำเงินเข้ม ตัดเหลืองทอง/ครีม) */
       --bg-page: #f0f6fc;
       --bg-card: #ffffff;
       --bg-subtle: #e6eff8;
@@ -82,7 +81,6 @@
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    /* Sticky Top Navigation */
     .topbar {
       position: sticky;
       top: 0;
@@ -196,7 +194,6 @@
       justify-content: center;
     }
 
-    /* Main Mode Switcher Bar (Tabs) */
     .mode-switcher-wrap {
       background: var(--bg-card);
       border-bottom: 1px solid var(--border-color);
@@ -255,7 +252,6 @@
       border: 1px solid var(--accent-gold-border);
     }
 
-    /* Container */
     .container {
       max-width: 1120px;
       margin: 18px auto 0;
@@ -266,7 +262,6 @@
       display: none !important;
     }
 
-    /* Summary Cards */
     .summary-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -332,7 +327,6 @@
       color: var(--accent-gold);
     }
 
-    /* Main 2-Column Layout */
     .main-grid {
       display: grid;
       grid-template-columns: 380px 1fr;
@@ -387,7 +381,6 @@
       cursor: pointer;
     }
 
-    /* Form Controls */
     .form-group {
       margin-bottom: 14px;
       position: relative;
@@ -428,7 +421,6 @@
       font-weight: 600;
     }
 
-    /* Smart Autocomplete Dropdown */
     .autocomplete-list {
       position: absolute;
       top: 100%;
@@ -522,7 +514,6 @@
       color: var(--primary);
     }
 
-    /* Checkbox Box */
     .checkbox-card {
       display: flex;
       align-items: flex-start;
@@ -588,7 +579,6 @@
       cursor: not-allowed;
     }
 
-    /* Filter Pills */
     .filter-bar {
       display: flex;
       align-items: center;
@@ -618,7 +608,6 @@
       color: #061826;
     }
 
-    /* Record Items */
     .record-list {
       display: flex;
       flex-direction: column;
@@ -774,7 +763,6 @@
       cursor: pointer;
     }
 
-    /* Own Farm Cycle Badges & Cards */
     .cycle-item {
       border: 1.5px solid var(--border-color);
       border-radius: var(--radius-md);
@@ -837,7 +825,6 @@
       font-size: 14px;
     }
 
-    /* Toast Notification */
     .toast-banner {
       position: fixed;
       bottom: 20px;
@@ -863,7 +850,6 @@
       opacity: 1;
     }
 
-    /* Drawer / Modal for Invoice PNG & Backup */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -999,7 +985,6 @@
       color: #1f1400;
     }
 
-    /* Fullscreen Image Viewer for APK Long-Press Save */
     .fullscreen-overlay {
       position: fixed;
       inset: 0;
@@ -1041,7 +1026,6 @@
 </head>
 <body>
 
-  <!-- Top Header -->
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
@@ -1066,7 +1050,6 @@
     </div>
   </header>
 
-  <!-- Main Mode Switcher (2 Tabs) -->
   <div class="mode-switcher-wrap">
     <div class="mode-switcher">
       <button type="button" class="mode-tab active" id="tabBtnClient" onclick="switchMode('client')">
@@ -1078,9 +1061,8 @@
     </div>
   </div>
 
-  <!-- ==================== SECTION 1: รับจ้างลูกค้า ==================== -->
+  <!-- SECTION 1: รับจ้างลูกค้า -->
   <main class="container" id="sectionClient">
-    <!-- Summary Stats -->
     <div class="summary-grid">
       <div class="stat-card">
         <div>
@@ -1108,7 +1090,6 @@
     </div>
 
     <div class="main-grid">
-      <!-- Form Card -->
       <section class="card">
         <div class="card-header">
           <div class="card-title"><span class="title-bar"></span> บันทึกงานบินลูกค้า</div>
@@ -1171,7 +1152,6 @@
         </form>
       </section>
 
-      <!-- History List Card -->
       <section class="card">
         <div class="card-header">
           <div class="card-title"><span class="title-bar"></span> ประวัติการบินโดรน <span class="tab-pill" id="filteredCountBadge">0 รายการ</span></div>
@@ -1189,10 +1169,9 @@
     </div>
   </main>
 
-  <!-- ==================== SECTION 2: ไร่ตัวเอง (นับรอบฉีด) ==================== -->
+  <!-- SECTION 2: ไร่ตัวเอง -->
   <main class="container hidden" id="sectionOwn">
     <div class="main-grid">
-      <!-- Form Card for Own Farm -->
       <section class="card">
         <div class="card-header">
           <div class="card-title"><span class="title-bar"></span> บันทึกแปลงไร่ตัวเอง</div>
@@ -1241,7 +1220,6 @@
         </form>
       </section>
 
-      <!-- List of Own Farm Plots -->
       <section class="card">
         <div class="card-header">
           <div class="card-title"><span class="title-bar"></span> รายการแปลงไร่ตัวเอง (เรียงตามความเร่งด่วน)</div>
@@ -1251,7 +1229,7 @@
     </div>
   </main>
 
-  <!-- ==================== MODAL: ออกใบแจ้งหนี้ PNG ==================== -->
+  <!-- MODAL: ออกใบแจ้งหนี้ PNG -->
   <div class="modal-backdrop hidden" id="invoiceModal">
     <div class="modal-box">
       <div class="modal-header">
@@ -1284,7 +1262,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: สำรองและกู้คืนข้อมูล ==================== -->
+  <!-- MODAL: สำรองและกู้คืนข้อมูล -->
   <div class="modal-backdrop hidden" id="backupModal">
     <div class="modal-box" style="max-width:440px;">
       <div class="modal-header">
@@ -1293,27 +1271,34 @@
       </div>
       <div class="modal-body">
         <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px;line-height:1.5;">
-          ข้อมูลทั้งหมดถูกเก็บไว้ในเครื่องของคุณแบบ 100% หากต้องการย้ายเครื่องหรือล้างข้อมูลเบราว์เซอร์ สามารถดาวน์โหลดไฟล์สำรองเก็บไว้ได้ครับ
+          ข้อมูลทั้งหมดถูกเก็บไว้ในเครื่องของคุณแบบ 100% แนะนำให้กดดาวน์โหลดไฟล์สำรองเก็บไว้ก่อนนำเข้าข้อมูลจากเครื่องอื่นครับ
         </p>
         <button type="button" class="btn-submit" style="margin-bottom:12px;" onclick="exportBackupJson()">
           ⬇️ ดาวน์โหลดไฟล์สำรองข้อมูล (.json)
         </button>
         <div style="border-top:1px solid var(--border-color);padding-top:14px;margin-top:6px;">
-          <label class="form-label">นำเข้าไฟล์สำรองข้อมูลเดิม (.json):</label>
-          <input type="file" id="importFileInput" accept=".json" class="form-control" onchange="importBackupJson(event)" />
+          <label class="form-label">เลือกไฟล์สำรองข้อมูลเดิม (.json):</label>
+          <input type="file" id="importFileInput" accept=".json" class="form-control" style="margin-bottom:10px;" />
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button type="button" class="btn-modal-action btn-download-png" onclick="importBackupJson('merge')">
+              ➕ รวมข้อมูล (ไม่ลบของเก่า)
+            </button>
+            <button type="button" class="btn-modal-action" style="background:var(--danger);color:#fff;" onclick="importBackupJson('overwrite')">
+              ♻️ เขียนทับทั้งหมด
+            </button>
+          </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ==================== FULLSCREEN PNG VIEWER ==================== -->
+  <!-- FULLSCREEN PNG VIEWER -->
   <div class="fullscreen-overlay hidden" id="fullscreenPngOverlay">
-    <div class="fullscreen-tip">💡 สำหรับมือถือ/แอป APK: แตะค้างที่รูปใบแจ้งหนี้แล้วเลือก "บันทึกรูปภาพ" ได้ทันที</div>
+    <div class="fullscreen-tip">💡 สำหรับมือถือ/แอป PWA: แตะค้างที่รูปใบแจ้งหนี้แล้วเลือก "บันทึกรูปภาพ" ได้ทันที</div>
     <img id="fullscreenPngImg" alt="ใบแจ้งหนี้เต็มจอ" />
     <button type="button" class="btn-exit-fs" onclick="closeFullscreenPng()">ปิดหน้าต่างเต็มจอ</button>
   </div>
 
-  <!-- Toast Notification Banner -->
   <div class="toast-banner" id="toastBanner"></div>
 
   <script>
@@ -1351,15 +1336,57 @@
       setTodayDefault('oDate', 'oDateThaiHint');
       renderClientSection();
       renderOwnSection();
+      bindDelegatedEvents();
+    });
 
+    function bindDelegatedEvents() {
       document.addEventListener('click', (e) => {
         const list = document.getElementById('customerAutocompleteList');
         const input = document.getElementById('cName');
-        if (!list.contains(e.target) && e.target !== input) {
+        if (list && input && !list.contains(e.target) && e.target !== input) {
           list.classList.add('hidden');
         }
       });
-    });
+
+      const acList = document.getElementById('customerAutocompleteList');
+      acList.addEventListener('click', (e) => {
+        const item = e.target.closest('.autocomplete-item');
+        if (!item) return;
+        const idx = Number(item.dataset.acIndex);
+        const entry = cachedCustomerIndex[idx];
+        if (!entry) return;
+        document.getElementById('cName').value = entry.name;
+        const locInput = document.getElementById('cLocation');
+        if (!locInput.value.trim()) locInput.value = entry.lastLocation;
+        acList.classList.add('hidden');
+      });
+
+      const clientList = document.getElementById('clientRecordList');
+      clientList.addEventListener('click', (e) => {
+        const billBtn = e.target.closest('.btn-bill-one');
+        if (billBtn && billBtn.dataset.recordId) {
+          const rec = clientRecords.find(r => r.id === billBtn.dataset.recordId);
+          if (rec) openInvoiceModalForCustomer(rec.customer);
+          return;
+        }
+        const toggleBtn = e.target.closest('.btn-mark-paid, .btn-mark-unpaid');
+        if (toggleBtn && toggleBtn.dataset.recordId) {
+          toggleClientPaidStatus(toggleBtn.dataset.recordId);
+          return;
+        }
+        const delBtn = e.target.closest('.btn-del');
+        if (delBtn && delBtn.dataset.recordId) {
+          deleteClientRecord(delBtn.dataset.recordId);
+        }
+      });
+
+      const chipsEl = document.getElementById('unpaidCustomerChips');
+      chipsEl.addEventListener('click', (e) => {
+        const chip = e.target.closest('.customer-chip');
+        if (!chip || !chip.dataset.customerKey) return;
+        openInvoiceModalForCustomer(decodeURIComponent(chip.dataset.customerKey));
+      });
+    }
 
     function showToast(msg) {
       const el = document.getElementById('toastBanner');
@@ -1467,7 +1494,6 @@
       document.getElementById(hintId).textContent = val ? `ตรงกับวันที่: ${formatThaiDate(val, false)}` : '';
     }
 
-    // ==================== CLIENT SECTION LOGIC ====================
     function debouncedAutocomplete() {
       clearTimeout(acTimer);
       acTimer = setTimeout(handleCustomerAutocomplete, 120);
@@ -1482,17 +1508,18 @@
         return;
       }
 
-      const matches = query
-        ? cachedCustomerIndex.filter(c => c.lowerName.includes(query))
-        : cachedCustomerIndex;
+      const matches = cachedCustomerIndex
+        .map((c, idx) => ({ c, idx }))
+        .filter(({ c }) => !query || c.lowerName.includes(query))
+        .slice(0, 15);
 
       if (matches.length === 0) {
         listEl.classList.add('hidden');
         return;
       }
 
-      listEl.innerHTML = matches.slice(0, 15).map(c => `
-        <div class="autocomplete-item" onclick="selectCustomerSuggestion('${escapeHtml(c.name)}', '${escapeHtml(c.lastLocation)}')">
+      listEl.innerHTML = matches.map(({ c, idx }) => `
+        <div class="autocomplete-item" data-ac-index="${idx}">
           <div>
             <div class="ac-name">${escapeHtml(c.name)}</div>
             <div class="ac-meta">แปลงล่าสุด: ${escapeHtml(c.lastLocation)}</div>
@@ -1502,15 +1529,6 @@
       `).join('');
 
       listEl.classList.remove('hidden');
-    }
-
-    function selectCustomerSuggestion(name, lastLoc) {
-      document.getElementById('cName').value = name;
-      const locInput = document.getElementById('cLocation');
-      if (!locInput.value.trim()) {
-        locInput.value = lastLoc;
-      }
-      document.getElementById('customerAutocompleteList').classList.add('hidden');
     }
 
     function calcClientTotal() {
@@ -1691,17 +1709,17 @@
           </div>
 
           <div class="record-actions">
-            <button type="button" class="btn-del" onclick="deleteClientRecord('${r.id}')" title="ลบรายการ">🗑️</button>
+            <button type="button" class="btn-del" data-record-id="${escapeHtml(r.id)}" title="ลบรายการ">🗑️</button>
             <div class="action-btns">
               ${!r.isPaid ? `
-                <button type="button" class="btn-sm btn-bill-one" onclick="openInvoiceModalForCustomer('${escapeHtml(r.customer)}')">
+                <button type="button" class="btn-sm btn-bill-one" data-record-id="${escapeHtml(r.id)}">
                   📄 ออกบิลคนนี้
                 </button>
-                <button type="button" class="btn-sm btn-mark-paid" onclick="toggleClientPaidStatus('${r.id}')">
+                <button type="button" class="btn-sm btn-mark-paid" data-record-id="${escapeHtml(r.id)}">
                   ✓ จ่ายแล้ว
                 </button>
               ` : `
-                <button type="button" class="btn-sm btn-mark-unpaid" onclick="toggleClientPaidStatus('${r.id}')">
+                <button type="button" class="btn-sm btn-mark-unpaid" data-record-id="${escapeHtml(r.id)}">
                   ↩️ ยกเลิกสถานะจ่าย
                 </button>
               `}
@@ -1723,7 +1741,6 @@
       renderClientList();
     }
 
-    // ==================== OWN FARM SECTION LOGIC ====================
     function addDaysToISO(isoDate, days) {
       const parts = isoDate.split('-');
       const d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
@@ -1877,8 +1894,8 @@
             </div>
 
             <div class="record-actions">
-              <button type="button" class="btn-del" onclick="deleteOwnRecord('${r.id}')" title="ลบแปลง">🗑️</button>
-              <button type="button" class="btn-respray" onclick="resprayOwnPlotToday('${r.id}')">
+              <button type="button" class="btn-del" onclick="deleteOwnRecord('${escapeHtml(r.id)}')" title="ลบแปลง">🗑️</button>
+              <button type="button" class="btn-respray" onclick="resprayOwnPlotToday('${escapeHtml(r.id)}')">
                 🚁 บินซ้ำรอบใหม่วันนี้ (เริ่มนับใหม่)
               </button>
             </div>
@@ -1887,7 +1904,6 @@
       }).join('');
     }
 
-    // ==================== INVOICE PNG GENERATOR ====================
     function openInvoiceModal() {
       openInvoiceModalForCustomer('');
     }
@@ -1927,17 +1943,13 @@
         const totalAmt = unpaidMap[name].reduce((sum, item) => sum + item.total, 0);
         const isActive = name === selectedInvoiceCustomer;
         return `
-          <button type="button" class="customer-chip ${isActive ? 'active' : ''}" onclick="selectInvoiceCustomer('${escapeHtml(name)}')">
+          <button type="button" class="customer-chip ${isActive ? 'active' : ''}" data-customer-key="${encodeURIComponent(name)}">
             ${escapeHtml(name)} (${unpaidMap[name].length} รายการ • ${totalAmt.toLocaleString()} บ.)
           </button>
         `;
       }).join('');
 
       generateInvoicePng(selectedInvoiceCustomer, unpaidMap[selectedInvoiceCustomer]);
-    }
-
-    function selectInvoiceCustomer(name) {
-      openInvoiceModalForCustomer(name);
     }
 
     function closeInvoiceModal() {
@@ -2061,9 +2073,10 @@
 
     function downloadInvoicePng() {
       if (!currentInvoiceDataUrl) return;
+      const safeName = selectedInvoiceCustomer.replace(/[\\/:*?"<>|]/g, '_');
       const a = document.createElement('a');
       a.href = currentInvoiceDataUrl;
-      a.download = `ใบแจ้งหนี้_${selectedInvoiceCustomer}_${getTodayISO()}.png`;
+      a.download = `ใบแจ้งหนี้_${safeName}_${getTodayISO()}.png`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -2079,7 +2092,6 @@
       document.getElementById('fullscreenPngOverlay').classList.add('hidden');
     }
 
-    // ==================== BACKUP & RESTORE ====================
     function openBackupModal() {
       document.getElementById('backupModal').classList.remove('hidden');
     }
@@ -2104,14 +2116,77 @@
       showToast('💾 ดาวน์โหลดไฟล์สำรองข้อมูลเรียบร้อย');
     }
 
-    function importBackupJson(event) {
-      const file = event.target.files[0];
-      if (!file) return;
+    function extractTimestampFromId(id) {
+      const match = String(id || '').match(/(\d{10,})/);
+      return match ? Number(match[1]) : 0;
+    }
+
+    function mergeById(existingList, incomingList) {
+      const orderMap = new Map();
+      existingList.forEach((item, idx) => {
+        if (item && item.id) orderMap.set(item.id, idx);
+      });
+
+      const merged = [...existingList];
+      let addedCount = 0;
+
+      for (const item of incomingList) {
+        if (!item || !item.id || orderMap.has(item.id)) continue;
+        orderMap.set(item.id, merged.length);
+        merged.push(item);
+        addedCount += 1;
+      }
+
+      merged.sort((a, b) => {
+        const dateA = String(a.date || a.lastDate || '');
+        const dateB = String(b.date || b.lastDate || '');
+        if (dateA !== dateB) {
+          if (!dateA) return 1;
+          if (!dateB) return -1;
+          return dateB.localeCompare(dateA);
+        }
+        const tsDiff = extractTimestampFromId(b.id) - extractTimestampFromId(a.id);
+        if (tsDiff !== 0) return tsDiff;
+        return (orderMap.get(a.id) ?? 0) - (orderMap.get(b.id) ?? 0);
+      });
+
+      return { merged, addedCount };
+    }
+
+    function importBackupJson(mode = 'overwrite') {
+      const input = document.getElementById('importFileInput');
+      const file = input && input.files && input.files[0];
+      if (!file) {
+        showToast('⚠️ กรุณาเลือกไฟล์ .json ก่อนครับ');
+        return;
+      }
+
+      if (mode === 'overwrite' && !confirm('ยืนยันเขียนทับข้อมูลทั้งหมดในเครื่องด้วยไฟล์นี้ใช่หรือไม่? รายการเดิมที่ไม่มีในไฟล์จะหายไป')) {
+        return;
+      }
+
       const reader = new FileReader();
       reader.onload = (e) => {
         try {
           const parsed = JSON.parse(e.target.result);
-          if (Array.isArray(parsed.clientRecords) && Array.isArray(parsed.ownRecords)) {
+          if (!Array.isArray(parsed.clientRecords) || !Array.isArray(parsed.ownRecords)) {
+            showToast('⚠️ รูปแบบไฟล์สำรองข้อมูลไม่ถูกต้อง');
+            return;
+          }
+
+          if (mode === 'merge') {
+            const clientRes = mergeById(clientRecords, parsed.clientRecords);
+            const ownRes = mergeById(ownRecords, parsed.ownRecords);
+            clientRecords = clientRes.merged;
+            ownRecords = ownRes.merged;
+            saveClientData();
+            saveOwnData();
+            renderClientSection();
+            renderOwnSection();
+            closeBackupModal();
+            input.value = '';
+            showToast(`✓ รวมข้อมูลแล้ว (+ลูกค้า ${clientRes.addedCount}, +แปลงไร่ ${ownRes.addedCount})`);
+          } else {
             clientRecords = parsed.clientRecords;
             ownRecords = parsed.ownRecords;
             saveClientData();
@@ -2119,9 +2194,8 @@
             renderClientSection();
             renderOwnSection();
             closeBackupModal();
-            showToast('✓ กู้คืนข้อมูลสำเร็จเรียบร้อยแล้ว!');
-          } else {
-            showToast('⚠️ รูปแบบไฟล์สำรองข้อมูลไม่ถูกต้อง');
+            input.value = '';
+            showToast('✓ เขียนทับและกู้คืนข้อมูลสำเร็จแล้ว!');
           }
         } catch (err) {
           showToast('⚠️ ไม่สามารถอ่านไฟล์ .json นี้ได้');
@@ -2140,7 +2214,6 @@
     }
   </script>
 
-  <!-- ระบบจดจำแอปลงเครื่องสำหรับใช้งานออฟไลน์ (PWA) -->
   <script>
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js');
