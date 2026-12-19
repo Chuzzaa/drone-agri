@@ -1956,16 +1956,51 @@
       document.getElementById('invoiceModal').classList.add('hidden');
     }
 
+    function wrapCanvasText(ctx, text, maxWidth) {
+      const chars = Array.from(String(text || ''));
+      const lines = [];
+      let current = '';
+
+      for (const ch of chars) {
+        const test = current + ch;
+        if (ctx.measureText(test).width > maxWidth && current.length > 0) {
+          lines.push(current);
+          current = ch;
+        } else {
+          current = test;
+        }
+      }
+      if (current) lines.push(current);
+      return lines.length ? lines : [''];
+    }
+
     function generateInvoicePng(customerName, items) {
       const canvas = document.getElementById('invoiceCanvas');
       const ctx = canvas.getContext('2d');
       const fontStack = "'Noto Sans Thai', 'Sarabun', system-ui, sans-serif";
 
-      const width = 800;
-      const rowHeight = 64;
-      const headerHeight = 230;
-      const footerHeight = 160;
-      const height = headerHeight + (items.length * rowHeight) + footerHeight;
+      const width = 860;
+      const colDateX = 50;
+      const colLocX = 195;
+      const colLocMaxWidth = 345;
+      const colRateRightX = 695;
+      const colTotalRightX = width - 50;
+
+      const lineHeight = 24;
+      const minRowHeight = 58;
+      const rowPaddingY = 22;
+
+      ctx.font = `16px ${fontStack}`;
+      const preparedRows = items.map((item) => {
+        const locLines = wrapCanvasText(ctx, item.location, colLocMaxWidth);
+        const rowHeight = Math.max(minRowHeight, locLines.length * lineHeight + rowPaddingY);
+        return { item, locLines, rowHeight };
+      });
+
+      const rowsHeight = preparedRows.reduce((sum, r) => sum + r.rowHeight, 0);
+      const headerHeight = 235;
+      const footerHeight = 150;
+      const height = headerHeight + rowsHeight + footerHeight;
 
       canvas.width = width;
       canvas.height = height;
@@ -2005,11 +2040,11 @@
       ctx.fillRect(40, y, width - 80, 42);
       ctx.fillStyle = '#ffffff';
       ctx.font = `bold 16px ${fontStack}`;
-      ctx.fillText('วันที่บิน', 55, y + 27);
-      ctx.fillText('สถานที่ / แปลงนา', 210, y + 27);
+      ctx.fillText('วันที่บิน', colDateX, y + 27);
+      ctx.fillText('สถานที่ / แปลงนา', colLocX, y + 27);
       ctx.textAlign = 'right';
-      ctx.fillText('จำนวนไร่ × ราคา', 610, y + 27);
-      ctx.fillText('รวมเงิน (บาท)', width - 55, y + 27);
+      ctx.fillText('จำนวนไร่ × ราคา', colRateRightX, y + 27);
+      ctx.fillText('รวมเงิน (บาท)', colTotalRightX, y + 27);
       ctx.textAlign = 'left';
 
       y += 42;
@@ -2017,7 +2052,7 @@
       let grandTotal = 0;
       let totalRai = 0;
 
-      items.forEach((item, idx) => {
+      preparedRows.forEach(({ item, locLines, rowHeight }, idx) => {
         grandTotal += item.total;
         totalRai += item.rai;
 
@@ -2032,18 +2067,19 @@
 
         ctx.fillStyle = '#1e293b';
         ctx.font = `16px ${fontStack}`;
-        ctx.fillText(formatThaiDate(item.date, true), 55, y + 38);
+        ctx.fillText(formatThaiDate(item.date, true), colDateX, y + 34);
 
-        const locText = item.location.length > 22 ? item.location.slice(0, 22) + '...' : item.location;
-        ctx.fillText(locText, 210, y + 38);
+        locLines.forEach((line, lineIdx) => {
+          ctx.fillText(line, colLocX, y + 34 + (lineIdx * lineHeight));
+        });
 
         ctx.textAlign = 'right';
         ctx.fillStyle = '#475569';
-        ctx.fillText(`${item.rai} ไร่ × ${item.rate} บ.`, 610, y + 38);
+        ctx.fillText(`${item.rai} ไร่ × ${item.rate} บ.`, colRateRightX, y + 34);
 
         ctx.fillStyle = '#0f2942';
         ctx.font = `bold 18px ${fontStack}`;
-        ctx.fillText(item.total.toLocaleString(), width - 55, y + 38);
+        ctx.fillText(item.total.toLocaleString(), colTotalRightX, y + 34);
         ctx.textAlign = 'left';
 
         y += rowHeight;

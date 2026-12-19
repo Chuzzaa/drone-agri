@@ -1,4 +1,4 @@
-const CACHE_NAME = 'drone-agri-offline-v3';
+const CACHE_NAME = 'drone-agri-offline-v4';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
